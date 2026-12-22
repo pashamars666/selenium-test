@@ -99,8 +99,7 @@ public class LoginTest {
         // Verify page title
         verifyTitleContains(
                 driver,
-                wait,
-                EXPECTED_TITLE_TEXT
+                wait
         );
 
 
@@ -146,15 +145,14 @@ public class LoginTest {
 
     private static void verifyTitleContains(
             WebDriver driver,
-            WebDriverWait wait,
-            String expectedText
+            WebDriverWait wait
     ) {
 
         try {
 
             // Wait until page title contains expected text
             wait.until(
-                    ExpectedConditions.titleContains(expectedText)
+                    ExpectedConditions.titleContains(LoginTest.EXPECTED_TITLE_TEXT)
             );
 
         } catch (TimeoutException e) {
@@ -165,7 +163,7 @@ public class LoginTest {
             // Build an informative error message
             String errorMessage =
                     "Title verification failed!\n" +
-                            "Expected title to contain: " + expectedText + "\n" +
+                            "Expected title to contain: " + LoginTest.EXPECTED_TITLE_TEXT + "\n" +
                             "Actual title: " + actualTitle;
 
             System.err.println("[FAIL] " + errorMessage);
@@ -179,7 +177,7 @@ public class LoginTest {
         String actualTitle = driver.getTitle();
 
         System.out.println(
-                "[PASS] Expected title: " + expectedText +
+                "[PASS] Expected title: " + LoginTest.EXPECTED_TITLE_TEXT +
                         " | Actual title: " + actualTitle
         );
 
