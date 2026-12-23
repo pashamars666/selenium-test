@@ -15,6 +15,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class LoginTest {
 
+    private static int failedChecks = 0;
+
     // Website URLs
     private static final String SAUCEDEMO_URL =
             "https://www.saucedemo.com/";
@@ -68,7 +70,11 @@ public class LoginTest {
 
             System.out.println();
             System.out.println("=================================");
-            System.out.println("ALL CHECKS COMPLETED SUCCESSFULLY");
+            if (failedChecks == 0) {
+                System.out.println("ALL CHECKS COMPLETED SUCCESSFULLY");
+            } else {
+                System.out.println("CHECKS COMPLETED WITH " + failedChecks + " FAILURE(S)");
+            }
             System.out.println("=================================");
 
         } finally {
@@ -158,10 +164,10 @@ public class LoginTest {
             );
 
         } catch (TimeoutException e) {
-            System.err.println(
-                    "[FAIL] Title verification failed!\n" +
-                    "Expected title to contain: " + EXPECTED_TITLE_TEXT + "\n" +
-                    "Actual title: " + driver.getTitle()
+            check(
+                    false,
+                    "Title verification failed! Expected title to contain: " +
+                            EXPECTED_TITLE_TEXT + " | Actual title: " + driver.getTitle()
             );
         }
     }
@@ -176,11 +182,15 @@ public class LoginTest {
             String description
     ) {
 
-        // Wait until element appears in DOM
-        WebElement element =
-                wait.until(
-                        ExpectedConditions.presenceOfElementLocated(locator)
-                );
+        WebElement element;
+        try {
+            element = wait.until(
+                    ExpectedConditions.presenceOfElementLocated(locator)
+            );
+        } catch (TimeoutException e) {
+            check(false, description + " was not found before timeout");
+            return;
+        }
 
 
         // Find all matching elements
@@ -231,11 +241,15 @@ public class LoginTest {
         System.out.println("Waiting for Start button...");
 
 
-        // Wait until Start button becomes clickable
-        WebElement button =
-                wait.until(
-                        ExpectedConditions.elementToBeClickable(startButton)
-                );
+        WebElement button;
+        try {
+            button = wait.until(
+                    ExpectedConditions.elementToBeClickable(startButton)
+            );
+        } catch (TimeoutException e) {
+            check(false, "Start button did not become clickable before timeout");
+            return;
+        }
 
 
         // Click Start
@@ -245,12 +259,15 @@ public class LoginTest {
 
 
         // Wait until delayed element becomes visible
-        WebElement result =
-                wait.until(
-                        ExpectedConditions.visibilityOfElementLocated(
-                                resultLocator
-                        )
-                );
+        WebElement result;
+        try {
+            result = wait.until(
+                    ExpectedConditions.visibilityOfElementLocated(resultLocator)
+            );
+        } catch (TimeoutException e) {
+            check(false, "Dynamic result did not become visible before timeout");
+            return;
+        }
 
 
         // Get actual text
@@ -280,8 +297,8 @@ public class LoginTest {
         if (!condition) {
 
             System.err.println("[FAIL] " + description);
-
-            throw new AssertionError(description);
+            failedChecks++;
+            return;
 
         }
 
